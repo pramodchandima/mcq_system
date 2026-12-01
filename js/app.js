@@ -80,6 +80,14 @@ export const quizSets = [
         fetchQuestions: async () => (await import('./data/adbms_questions.js')).questions_adbms_l1_b
     },
     {
+        id: 'set-adbms-l1-c',
+        subjectId: 'adbms',
+        title: 'ADBMS - L1: Disk Storage, File Structures & Hashing (Part C)',
+        description: 'Spanned/Unspanned Records, Block Allocation, File Headers, Heap/Sorted Files, Hashing & RAID',
+        questionCount: 28,
+        fetchQuestions: async () => (await import('./data/adbms_questions.js')).questions_adbms_l1_c
+    },
+    {
         id: 'set-rad-l1',
         subjectId: 'rad',
         title: 'RAD - L1: Introduction',
