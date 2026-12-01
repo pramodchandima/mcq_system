@@ -7,6 +7,7 @@ import { QuizRenderer } from './components/QuizRenderer.js';
 import { ResultScreen } from './components/ResultScreen.js';
 // Subjects List
 export const subjects = [
+    /* Hidden subjects: RAD and WAD
     {
         id: 'rad',
         code: 'RAD',
@@ -26,6 +27,17 @@ export const subjects = [
         icon: '🌐',
         badgeColor: '#3b82f6',
         bgGradient: 'linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(14, 165, 233, 0.15))'
+    },
+    */
+    {
+        id: 'adbms',
+        code: 'ADBMS',
+        title: 'Advanced Database Management Systems',
+        subtitle: 'CST 327–2 ADBMS',
+        description: 'Master Advanced Database Management Systems concepts including Disk Storage, File Structures, Hashing, and Indexing.',
+        icon: '🗄️',
+        badgeColor: '#8b5cf6',
+        bgGradient: 'linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(99, 102, 241, 0.15))'
     },
     {
         id: 'mad',
@@ -51,6 +63,14 @@ export const subjects = [
 
 // Aggregate quiz sets with dynamic question loaders
 export const quizSets = [
+    {
+        id: 'set-adbms-l1',
+        subjectId: 'adbms',
+        title: 'ADBMS - L1: Disk Storage, File Structures & Hashing (Part A)',
+        description: 'Storage Hierarchy, Magnetic Disks, File Organizations, Disk Addressing, Access Timing & Magnetic Tapes',
+        questionCount: 20,
+        fetchQuestions: async () => (await import('./data/adbms_questions.js')).questions_adbms_l1
+    },
     {
         id: 'set-rad-l1',
         subjectId: 'rad',
