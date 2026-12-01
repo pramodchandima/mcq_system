@@ -72,6 +72,14 @@ export const quizSets = [
         fetchQuestions: async () => (await import('./data/adbms_questions.js')).questions_adbms_l1
     },
     {
+        id: 'set-adbms-l1-b',
+        subjectId: 'adbms',
+        title: 'ADBMS - L1: Disk Storage, File Structures & Hashing (Part B)',
+        description: 'Buffering, Concurrency vs Parallelism, Record Types, Fixed/Variable-Length Records & Record Blocking',
+        questionCount: 16,
+        fetchQuestions: async () => (await import('./data/adbms_questions.js')).questions_adbms_l1_b
+    },
+    {
         id: 'set-rad-l1',
         subjectId: 'rad',
         title: 'RAD - L1: Introduction',
