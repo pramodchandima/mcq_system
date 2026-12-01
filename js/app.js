@@ -96,6 +96,14 @@ export const quizSets = [
         fetchQuestions: async () => (await import('./data/adbms_questions.js')).questions_adbms_l2_a
     },
     {
+        id: 'set-adbms-l2-b',
+        subjectId: 'adbms',
+        title: 'ADBMS - L2: Indexing Structures for Files (Part B)',
+        description: 'Secondary Indexes, Dense vs Sparse Indexing, Multilevel Indexes, Search Trees & B-Trees',
+        questionCount: 18,
+        fetchQuestions: async () => (await import('./data/adbms_questions.js')).questions_adbms_l2_b
+    },
+    {
         id: 'set-rad-l1',
         subjectId: 'rad',
         title: 'RAD - L1: Introduction',
