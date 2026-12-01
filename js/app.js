@@ -88,6 +88,14 @@ export const quizSets = [
         fetchQuestions: async () => (await import('./data/adbms_questions.js')).questions_adbms_l1_c
     },
     {
+        id: 'set-adbms-l2-a',
+        subjectId: 'adbms',
+        title: 'ADBMS - L2: Indexing Structures for Files (Part A)',
+        description: 'Indexes, Single-Level Ordered Indexes, Primary Indexes (Block Anchors) & Clustering Indexes',
+        questionCount: 12,
+        fetchQuestions: async () => (await import('./data/adbms_questions.js')).questions_adbms_l2_a
+    },
+    {
         id: 'set-rad-l1',
         subjectId: 'rad',
         title: 'RAD - L1: Introduction',
