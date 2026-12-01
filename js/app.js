@@ -68,7 +68,7 @@ export const quizSets = [
         subjectId: 'adbms',
         title: 'ADBMS - L1: Disk Storage, File Structures & Hashing (Part A)',
         description: 'Storage Hierarchy, Magnetic Disks, File Organizations, Disk Addressing, Access Timing & Magnetic Tapes',
-        questionCount: 20,
+        questionCount: 23,
         fetchQuestions: async () => (await import('./data/adbms_questions.js')).questions_adbms_l1
     },
     {
