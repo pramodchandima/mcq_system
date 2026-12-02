@@ -21,8 +21,11 @@ export class AppHeader {
         this.container.innerHTML = `
             <header class="app-header">
                 <div class="header-title" style="cursor: pointer;">
+                    <img class="header-logo" src="assets/quiz-icon-low.jpg" alt="Quiz icon">
+                    <div>
                     <h1>MCQ Practice</h1>
                     <p>Master your concepts</p>
+                    </div>
                 </div>
                 <div class="header-controls">
                     <button id="theme-toggle" class="btn btn-secondary btn-small" aria-label="Toggle dark or light theme">
