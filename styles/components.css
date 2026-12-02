@@ -1232,3 +1232,45 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* Compact Card Sizing & Balanced Alignments (No Awkward Empty Space) */
+.subject-card,
+.note-card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.subject-card-header {
+    padding: 1rem 1.25rem !important;
+}
+
+.subject-card-body {
+    padding: 1.1rem 1.25rem !important;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.subject-card-title {
+    font-size: 1.1rem !important;
+    line-height: 1.35;
+    margin: 0;
+}
+
+.subject-card-desc {
+    font-size: 0.9rem !important;
+    line-height: 1.5;
+    margin: 0;
+}
+
+.subject-card-footer {
+    padding: 0 1.25rem 1.15rem !important;
+    margin-top: auto;
+}
+
+.quiz-set-card {
+    padding: 1.1rem 1.25rem !important;
+    align-items: center;
+}

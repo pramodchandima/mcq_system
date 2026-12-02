@@ -1,5 +1,5 @@
 import { store } from '../core/Store.js';
-import { adbmsL1NoteCSS, adbmsL1NoteHTML } from '../data/adbms_notes.js';
+import { adbmsL1NoteCSS, adbmsL1NoteHTML, adbmsL2NoteCSS, adbmsL2NoteHTML } from '../data/adbms_notes.js';
 
 export class LandingScreen {
     constructor(containerId, quizSets, subjects) {
@@ -19,7 +19,19 @@ export class LandingScreen {
                 icon: '🗄️',
                 badgeColor: '#8b5cf6',
                 bgGradient: 'linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(99, 102, 241, 0.15))',
+                css: adbmsL1NoteCSS,
                 html: adbmsL1NoteHTML
+            },
+            {
+                id: 'note-adbms-l2',
+                subjectCode: 'ADBMS',
+                title: 'Lesson 02: Indexing Structures for Files',
+                description: 'Complete Sinhala + English study note covering Single-Level, Multilevel, B-Trees & B+ Trees.',
+                icon: '🗂️',
+                badgeColor: '#8b5cf6',
+                bgGradient: 'linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(99, 102, 241, 0.15))',
+                css: adbmsL2NoteCSS,
+                html: adbmsL2NoteHTML
             }
         ];
 
@@ -344,13 +356,13 @@ export class LandingScreen {
                 if (host) {
                     const shadow = host.attachShadow({ mode: 'open' });
                     const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-                    const scopedCSS = adbmsL1NoteCSS
+                    const scopedCSS = (this.activeNote.css || adbmsL1NoteCSS)
                         .replace(/:root\[data-theme="dark"\]/g, '.note-shadow-root[data-theme="dark"]')
                         .replace(/:root/g, '.note-shadow-root')
                         .replace(/\bhtml\b/g, '.note-shadow-root')
                         .replace(/\bbody\b/g, '.note-shadow-root');
                     shadow.innerHTML = `
-                        <style>${scopedCSS}\n.note-shadow-root { background: transparent; color: var(--ink); font-size: var(--base-size, 16px); }\n.note-shadow-root main { padding: 0; max-width: 100%; }</style>
+                        <style>${scopedCSS}\n.note-shadow-root { background: transparent; color: var(--ink); font-size: var(--base-size, 18px); }\n.note-shadow-root main { padding: 0; max-width: 100%; }\n.note-shadow-root .grid-2, .note-shadow-root .grid-3, .note-shadow-root .cards { align-items: start; }\n.note-shadow-root .card, .note-shadow-root .mini-card, .note-shadow-root .note { height: auto; }</style>
                         <div class="note-shadow-root" data-theme="${isLight ? 'light' : 'dark'}" style="--base-size: ${this.noteFontSize}px;">
                             <main>${this.activeNote.html}</main>
                         </div>
