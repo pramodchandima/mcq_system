@@ -53,7 +53,7 @@
     cursor: pointer;
     transition: all var(--transition-speed);
     font-size: 0.95rem;
-    color: #cbd5e1;
+    color: var(--text-main);
 }
 
 .nav-grid-item:hover {
