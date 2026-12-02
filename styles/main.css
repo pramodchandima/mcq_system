@@ -1,22 +1,23 @@
 :root {
-    --bg-color: #09090b;
-    --surface-color: #18181b;
-    --surface-border: rgba(255, 255, 255, 0.12);
-    --accent-primary: #ffffff;
-    --accent-primary-hover: #f4f4f5;
-    --accent-primary-glow: rgba(255, 255, 255, 0.1);
-    --accent-secondary: #cbd5e1;
-    --text-main: #ffffff;
-    --text-muted: #94a3b8;
-    --color-success: #10b981;
-    --color-success-bg: rgba(16, 185, 129, 0.15);
-    --color-error: #ef4444;
-    --color-error-bg: rgba(239, 68, 68, 0.15);
+    --bg-color: #141d1f;
+    --surface-color: #1d292b;
+    --surface-soft: #243335;
+    --surface-border: #39494a;
+    --accent-primary: #8fc2d5;
+    --accent-primary-hover: #83d1bf;
+    --accent-primary-glow: rgba(143, 194, 213, 0.18);
+    --accent-secondary: #83d1bf;
+    --text-main: #e8efeb;
+    --text-muted: #b2c0bc;
+    --color-success: #83d1bf;
+    --color-success-bg: #203d39;
+    --color-error: #eea49a;
+    --color-error-bg: #402b2a;
     --font-main: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --font-code: 'Fira Code', monospace;
     --card-radius: 12px;
     --transition-speed: 0.2s;
-    --btn-primary-text: #000000;
+    --btn-primary-text: #141d1f;
 }
 
 [data-theme="light"] {

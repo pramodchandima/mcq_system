@@ -1,4 +1,5 @@
 import { store } from '../core/Store.js';
+import { adbmsL1NoteCSS, adbmsL1NoteHTML } from '../data/adbms_notes.js';
 
 export class LandingScreen {
     constructor(containerId, quizSets, subjects) {
@@ -6,6 +7,21 @@ export class LandingScreen {
         this.quizSets = quizSets;
         this.subjects = subjects || [];
         this.selectedSubjectId = null; // null means "all subjects overview"
+        this.activeSection = 'quizzes'; // 'quizzes' | 'notes'
+        this.activeNote = null;
+        this.noteFontSize = 18;
+        this.studyNotes = [
+            {
+                id: 'note-adbms-l1',
+                subjectCode: 'ADBMS',
+                title: 'Lesson 01: Disk Storage, File Structures & Hashing',
+                description: 'Complete Sinhala + English study note with diagrams, memory aids, formulas, and self-test questions.',
+                icon: '🗄️',
+                badgeColor: '#8b5cf6',
+                bgGradient: 'linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(99, 102, 241, 0.15))',
+                html: adbmsL1NoteHTML
+            }
+        ];
 
         this.handleClick = this.handleClick.bind(this);
     }
@@ -31,6 +47,58 @@ export class LandingScreen {
     }
 
     handleClick(e) {
+        // Handle Main Section tab click (Quizzes vs Notes)
+        const sectionBtn = e.target.closest('.section-tab-btn');
+        if (sectionBtn) {
+            const section = sectionBtn.dataset.section;
+            if (section && section !== this.activeSection) {
+                this.activeSection = section;
+                this.activeNote = null;
+                this.render();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+            return;
+        }
+
+        // Handle Back to Notes click
+        const backNotesBtn = e.target.closest('.back-to-notes-btn');
+        if (backNotesBtn) {
+            this.activeNote = null;
+            this.render();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+        }
+
+        // Handle Note Font Size controls
+        const fontBtn = e.target.closest('.note-font-btn');
+        if (fontBtn) {
+            const action = fontBtn.dataset.fontAction;
+            if (action === 'inc' && this.noteFontSize < 22) this.noteFontSize += 1;
+            if (action === 'dec' && this.noteFontSize > 13) this.noteFontSize -= 1;
+            if (action === 'reset') this.noteFontSize = 18;
+            const host = this.container.querySelector('.note-shadow-host');
+            if (host && host.shadowRoot) {
+                const wrapper = host.shadowRoot.querySelector('.note-shadow-root');
+                if (wrapper) wrapper.style.setProperty('--base-size', `${this.noteFontSize}px`);
+            }
+            const sizeLabel = this.container.querySelector('.note-font-size-label');
+            if (sizeLabel) sizeLabel.textContent = `${this.noteFontSize}px`;
+            return;
+        }
+
+        // Handle Open Note click
+        const openNoteBtn = e.target.closest('.open-note-btn, .note-card');
+        if (openNoteBtn && !e.target.closest('a')) {
+            const noteId = openNoteBtn.dataset.noteId;
+            const note = this.studyNotes.find(n => n.id === noteId);
+            if (note) {
+                this.activeNote = note;
+                this.render();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+            return;
+        }
+
         // Handle Back button click
         const backBtn = e.target.closest('.back-to-subjects-btn');
         if (backBtn) {
@@ -186,8 +254,111 @@ export class LandingScreen {
         `;
     }
 
+    renderNotesSection() {
+        const notesCardsHTML = this.studyNotes.map(note => `
+            <div class="note-card" data-note-id="${note.id}">
+                <div class="subject-card-header" style="background: ${note.bgGradient}">
+                    <div class="subject-card-icon">${note.icon}</div>
+                    <span class="subject-card-badge" style="background: ${note.badgeColor}">${note.subjectCode}</span>
+                </div>
+                <div class="subject-card-body">
+                    <div class="subject-card-code">Study Note</div>
+                    <h3 class="subject-card-title">${note.title}</h3>
+                    <p class="subject-card-desc">${note.description}</p>
+                </div>
+                <div class="subject-card-footer">
+                    <button class="btn btn-primary open-note-btn" data-note-id="${note.id}">
+                        Read Note →
+                    </button>
+                </div>
+            </div>
+        `).join('');
+
+        return `
+            <div class="landing-header">
+                <h2>Study Notes</h2>
+                <p>Read structured revision notes, diagrams, and self-test questions.</p>
+            </div>
+            <div class="subject-cards-grid notes-grid">
+                ${notesCardsHTML}
+            </div>
+        `;
+    }
+
+    renderNoteViewer(note) {
+        return `
+            <div class="note-fullscreen-layout">
+                <aside class="note-sidebar">
+                    <button class="btn btn-secondary btn-small back-to-notes-btn" style="width: 100%; justify-content: center;">
+                        ← Back to Notes
+                    </button>
+                    <div class="note-sidebar-details">
+                        <span class="subject-card-badge" style="background: ${note.badgeColor}; display: inline-block; margin-bottom: 0.5rem;">${note.subjectCode}</span>
+                        <h3>${note.icon} ${note.title}</h3>
+                        <p>${note.description}</p>
+                    </div>
+                    <div class="note-sidebar-settings">
+                        <div class="note-settings-label">Text Size (<span class="note-font-size-label">${this.noteFontSize}px</span>)</div>
+                        <div class="note-font-controls">
+                            <button class="btn btn-secondary btn-small note-font-btn" data-font-action="dec" aria-label="Decrease font size">A-</button>
+                            <button class="btn btn-secondary btn-small note-font-btn" data-font-action="reset" aria-label="Reset font size">Reset</button>
+                            <button class="btn btn-secondary btn-small note-font-btn" data-font-action="inc" aria-label="Increase font size">A+</button>
+                        </div>
+                    </div>
+                </aside>
+                <div class="note-main-content">
+                    <div class="note-shadow-host"></div>
+                </div>
+            </div>
+        `;
+    }
+
     render() {
         if (store.getState().view !== 'landing') return;
+
+        const sectionTabsHTML = `
+            <div class="main-section-tabs" role="tablist" aria-label="Main sections">
+                <button class="section-tab-btn ${this.activeSection === 'quizzes' ? 'active' : ''}" data-section="quizzes" role="tab" aria-selected="${this.activeSection === 'quizzes'}">
+                    📝 Quizzes
+                </button>
+                <button class="section-tab-btn ${this.activeSection === 'notes' ? 'active' : ''}" data-section="notes" role="tab" aria-selected="${this.activeSection === 'notes'}">
+                    📖 Study Notes (${this.studyNotes.length})
+                </button>
+            </div>
+        `;
+
+        if (this.activeSection === 'notes') {
+            const notesBody = this.activeNote
+                ? this.renderNoteViewer(this.activeNote)
+                : this.renderNotesSection();
+
+            this.container.innerHTML = `
+                <div class="landing-container active">
+                    ${sectionTabsHTML}
+                    ${notesBody}
+                </div>
+            `;
+
+            if (this.activeNote) {
+                const host = this.container.querySelector('.note-shadow-host');
+                if (host) {
+                    const shadow = host.attachShadow({ mode: 'open' });
+                    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+                    const scopedCSS = adbmsL1NoteCSS
+                        .replace(/:root\[data-theme="dark"\]/g, '.note-shadow-root[data-theme="dark"]')
+                        .replace(/:root/g, '.note-shadow-root')
+                        .replace(/\bhtml\b/g, '.note-shadow-root')
+                        .replace(/\bbody\b/g, '.note-shadow-root');
+                    shadow.innerHTML = `
+                        <style>${scopedCSS}\n.note-shadow-root { background: transparent; color: var(--ink); font-size: var(--base-size, 16px); }\n.note-shadow-root main { padding: 0; max-width: 100%; }</style>
+                        <div class="note-shadow-root" data-theme="${isLight ? 'light' : 'dark'}" style="--base-size: ${this.noteFontSize}px;">
+                            <main>${this.activeNote.html}</main>
+                        </div>
+                    `;
+                }
+            }
+            return;
+        }
 
         // Subject Tabs Navigation
         const tabsHTML = `
@@ -220,6 +391,7 @@ export class LandingScreen {
 
         this.container.innerHTML = `
             <div class="landing-container active">
+                ${sectionTabsHTML}
                 ${tabsHTML}
                 ${mainBodyHTML}
             </div>
