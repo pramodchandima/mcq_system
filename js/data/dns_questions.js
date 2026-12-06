@@ -37,7 +37,7 @@ export const questions_dns_topic1 = [
     {
         id: 'dns-t1-q06',
         questionText: 'What is the main focus of privacy?',
-        options: ['Appropriate collection, use, sharing, and control of personal information', 'Preventing all system changes', 'Keeping network devices physically separated', 'Making every stored record public'],
+        options: ['How personal data is collected, used, and shared', 'Preventing all system changes', 'Keeping network devices physically separated', 'Making every stored record public'],
         correctAnswerIndex: 0,
         explanation: 'Privacy concerns how personal information is collected, used, shared, and controlled.'
     },
@@ -93,7 +93,7 @@ export const questions_dns_topic1 = [
     {
         id: 'dns-t1-q14',
         questionText: 'What is the purpose of non-repudiation?',
-        options: ['To provide evidence that can help challenge a false denial of an action', 'To guarantee that a service never fails', 'To hide every action from system administrators', 'To grant the same permissions to all users'],
+        options: ['Evidence to contest a denial of an action', 'To guarantee that a service never fails', 'To hide every action from system administrators', 'To grant the same permissions to all users'],
         correctAnswerIndex: 0,
         explanation: 'Non-repudiation provides evidence that can help challenge a false denial that an action occurred.'
     },
@@ -142,7 +142,7 @@ export const questions_dns_topic1 = [
     {
         id: 'dns-t1-q21',
         questionText: 'What is the attack surface of a system?',
-        options: ['The places where the system is exposed and could potentially be attacked', 'The physical size of the server room', 'The list of authorised staff members only', 'The amount of data stored in a backup'],
+        options: ['All exposed points attackers could target', 'The physical size of the server room', 'The list of authorised staff members only', 'The amount of data stored in a backup'],
         correctAnswerIndex: 0,
         explanation: 'The attack surface includes exposed people, endpoints, network paths, applications, and data stores.'
     },
@@ -205,7 +205,7 @@ export const questions_dns_topic1 = [
     {
         id: 'dns-t1-q30',
         questionText: 'Why is phishing-resistant MFA recommended?',
-        options: ['It is harder to trick into approving a fake sign-in than less resistant methods', 'It removes the need to verify user identity', 'It prevents all hardware failures', 'It makes passwords public to trusted staff'],
+        options: ['It resists fake sign-in prompts better', 'It removes the need to verify user identity', 'It prevents all hardware failures', 'It makes passwords public to trusted staff'],
         correctAnswerIndex: 0,
         explanation: 'Phishing-resistant MFA provides stronger protection against phishing attempts that try to steal or relay authentication.'
     },
@@ -233,7 +233,7 @@ export const questions_dns_topic1 = [
     {
         id: 'dns-t1-q34',
         questionText: 'What does lateral movement mean?',
-        options: ['An attacker moves from one compromised system to another inside an environment', 'A user changes their password while logged in', 'A network route changes after planned maintenance', 'Data is copied from a laptop to a backup'],
+        options: ['Moving between compromised systems', 'A user changes their password while logged in', 'A network route changes after planned maintenance', 'Data is copied from a laptop to a backup'],
         correctAnswerIndex: 0,
         explanation: 'Lateral movement is an attacker’s movement between systems within an environment.'
     },
@@ -352,7 +352,7 @@ export const questions_dns_topic1 = [
     {
         id: 'dns-t1-q51',
         questionText: 'Which statement about transferring or sharing risk is correct?',
-        options: ['Contracts or insurance may share some consequences, but accountability remains', 'Insurance removes all responsibility for security', 'Transferring risk means deleting all audit logs', 'Risk can only be transferred to a technical control'],
+        options: ['Some costs can shift, but accountability stays', 'Insurance removes all responsibility for security', 'Transferring risk means deleting all audit logs', 'Risk can only be transferred to a technical control'],
         correctAnswerIndex: 0,
         explanation: 'Insurance or contracts may share some consequences, but the organisation retains accountability.'
     },
@@ -450,14 +450,14 @@ export const questions_dns_topic1 = [
     {
         id: 'dns-t1-q65',
         questionText: 'Which control set best helps reduce credential theft and phishing risk?',
-        options: ['Phishing-resistant MFA, responsible password practices, and monitoring', 'Disable MFA and remove sign-in rate limits', 'Use the same password across all services', 'Rely only on a public website disclaimer'],
+        options: ['MFA, sound password practices, and monitoring', 'Disable MFA and remove sign-in rate limits', 'Use the same password across all services', 'Rely only on a public website disclaimer'],
         correctAnswerIndex: 0,
         explanation: 'These controls make credential misuse harder and help detect suspicious activity.'
     },
     {
         id: 'dns-t1-q66',
         questionText: 'What is threat modelling?',
-        options: ['A structured way to identify what could go wrong and choose ways to reduce risk', 'A method for encrypting every network packet', 'A list of all users who completed training', 'A technique for measuring storage capacity'],
+        options: ['Identify threats systematically and plan mitigations', 'A method for encrypting every network packet', 'A list of all users who completed training', 'A technique for measuring storage capacity'],
         correctAnswerIndex: 0,
         explanation: 'Threat modelling systematically examines a system for threats and weaknesses and helps prioritise mitigations.'
     },
@@ -492,7 +492,7 @@ export const questions_dns_topic1 = [
     {
         id: 'dns-t1-q71',
         questionText: 'In STRIDE, what does Repudiation concern?',
-        options: ['Denying an action when there is not enough evidence to show what happened', 'Pretending to be another identity', 'Obtaining unauthorised permissions', 'Making a service unavailable'],
+        options: ['Insufficient evidence lets actions be denied', 'Pretending to be another identity', 'Obtaining unauthorised permissions', 'Making a service unavailable'],
         correctAnswerIndex: 0,
         explanation: 'Repudiation is the risk that an action can be denied because evidence is insufficient.'
     },

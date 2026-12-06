@@ -139,6 +139,33 @@ export const quizSets = [
         }
     },
     {
+        id: 'set-dns-topic-2',
+        subjectId: 'dns',
+        title: 'DNS - Topic 2: Cryptography Fundamentals',
+        description: 'Comprehensive review of cryptographic goals, algorithms, AES, RSA, Diffie–Hellman, key management, and TLS',
+        questionCount: 76,
+        fetchQuestions: async () => {
+            const { questions_dns_topic2 } = await import('./data/dns_crypto_questions.js');
+            return questions_dns_topic2.map(question => {
+                const options = question.options.map((text, index) => ({
+                    text,
+                    isCorrect: index === question.correctAnswerIndex
+                }));
+
+                for (let index = options.length - 1; index > 0; index--) {
+                    const randomIndex = Math.floor(Math.random() * (index + 1));
+                    [options[index], options[randomIndex]] = [options[randomIndex], options[index]];
+                }
+
+                return {
+                    ...question,
+                    options: options.map(option => option.text),
+                    correctAnswerIndex: options.findIndex(option => option.isCorrect)
+                };
+            });
+        }
+    },
+    {
         id: 'set-rad-l1',
         subjectId: 'rad',
         title: 'RAD - L1: Introduction',
