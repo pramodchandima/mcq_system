@@ -1,6 +1,6 @@
 import { store } from '../core/Store.js';
 import { adbmsL1NoteCSS, adbmsL1NoteHTML, adbmsL2NoteCSS, adbmsL2NoteHTML } from '../data/adbms_notes.js';
-import { dnsTopic1NoteCSS, dnsTopic1NoteHTML, dnsTopic1NoteMobileCSS } from '../data/dns_note.js';
+import { dnsTopic1NoteCSS, dnsTopic1NoteHTML, dnsTopic1NoteMobileCSS, dnsCryptoNoteCSS, dnsCryptoNoteHTML, dnsCryptoNoteMobileCSS } from '../data/dns_note.js';
 
 export class LandingScreen {
     constructor(containerId, quizSets, subjects) {
@@ -46,6 +46,19 @@ export class LandingScreen {
                 css: dnsTopic1NoteCSS,
                 mobileCSS: dnsTopic1NoteMobileCSS,
                 html: dnsTopic1NoteHTML
+            },
+            {
+                id: 'note-dns-topic-2',
+                subjectCode: 'DNS',
+                subjectId: 'dns',
+                title: 'Topic 2: Cryptography Fundamentals',
+                description: 'Sinhala study note on cryptography basics, encryption, AES modes, RSA, Diffie–Hellman, and revision questions.',
+                icon: '🔐',
+                badgeColor: '#f59e0b',
+                bgGradient: 'linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(217, 119, 6, 0.15))',
+                css: dnsCryptoNoteCSS,
+                mobileCSS: dnsCryptoNoteMobileCSS,
+                html: dnsCryptoNoteHTML
             }
         ];
 
