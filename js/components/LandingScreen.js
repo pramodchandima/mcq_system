@@ -1,5 +1,6 @@
 import { store } from '../core/Store.js';
 import { adbmsL1NoteCSS, adbmsL1NoteHTML, adbmsL2NoteCSS, adbmsL2NoteHTML } from '../data/adbms_notes.js';
+import { dnsTopic1NoteCSS, dnsTopic1NoteHTML, dnsTopic1NoteMobileCSS } from '../data/dns_note.js';
 
 export class LandingScreen {
     constructor(containerId, quizSets, subjects) {
@@ -33,6 +34,19 @@ export class LandingScreen {
                 css: adbmsL2NoteCSS,
                 html: adbmsL2NoteHTML
             },
+            {
+                id: 'note-dns-topic-1',
+                subjectCode: 'DNS',
+                subjectId: 'dns',
+                title: 'Topic 1: Data and Network Security',
+                description: 'Sinhala study note with English technical terms, diagrams, examples, and revision questions.',
+                icon: '🛡️',
+                badgeColor: '#f59e0b',
+                bgGradient: 'linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(217, 119, 6, 0.15))',
+                css: dnsTopic1NoteCSS,
+                mobileCSS: dnsTopic1NoteMobileCSS,
+                html: dnsTopic1NoteHTML
+            }
         ];
 
         this.handleClick = this.handleClick.bind(this);
@@ -339,12 +353,21 @@ export class LandingScreen {
             if (host) {
                 const shadow = host.attachShadow({ mode: 'open' });
                 const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-                const scopedCSS = (this.activeNote.css || adbmsL1NoteCSS)
+                const scopedCSS = `${this.activeNote.css || adbmsL1NoteCSS}${this.activeNote.mobileCSS || ''}`
                     .replace(/:root\[data-theme="dark"\]/g, '.note-shadow-root[data-theme="dark"]')
                     .replace(/:root/g, '.note-shadow-root')
                     .replace(/\bhtml\b/g, '.note-shadow-root')
                     .replace(/\bbody\b/g, '.note-shadow-root');
-                shadow.innerHTML = `<style>${scopedCSS}\n.note-shadow-root { background: transparent; color: var(--ink); font-size: var(--base-size, 18px); }\n.note-shadow-root main { padding: 0; max-width: 100%; }\n.note-shadow-root .grid-2, .note-shadow-root .grid-3, .note-shadow-root .cards { align-items: start; }\n.note-shadow-root .card, .note-shadow-root .mini-card, .note-shadow-root .note { height: auto; }</style><div class="note-shadow-root" data-theme="${isLight ? 'light' : 'dark'}" style="--base-size: ${this.noteFontSize}px;"><main>${this.activeNote.html}</main></div>`;
+                shadow.innerHTML = `<style>${scopedCSS}\n.note-shadow-root { background: transparent; color: var(--ink); font-size: var(--base-size, 18px); }\n.note-shadow-root main { padding: 0; max-width: 100%; }\n.note-shadow-root .layout { width: 100%; max-width: none; margin: 0; padding: 0; box-sizing: border-box; }\n.note-shadow-root .layout > main { width: 100%; max-width: none; min-width: 0; margin: 0; }\n.note-shadow-root .grid-2, .note-shadow-root .grid-3, .note-shadow-root .cards { align-items: start; }\n.note-shadow-root .card, .note-shadow-root .mini-card, .note-shadow-root .note { height: auto; }</style><div class="note-shadow-root" data-theme="${isLight ? 'light' : 'dark'}" style="--base-size: ${this.noteFontSize}px;"><main>${this.activeNote.html}</main></div>`;
+                shadow.addEventListener('click', event => {
+                    const link = event.target.closest('a[href^="#"]');
+                    if (!link) return;
+                    const targetId = decodeURIComponent(link.getAttribute('href').slice(1));
+                    const target = shadow.getElementById(targetId);
+                    if (!target) return;
+                    event.preventDefault();
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
             }
         }
     }
