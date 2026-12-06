@@ -7,7 +7,7 @@ export class LandingScreen {
         this.quizSets = quizSets;
         this.subjects = subjects || [];
         this.selectedSubjectId = null; // null means "all subjects overview"
-        this.activeSection = 'quizzes'; // 'quizzes' | 'notes'
+        this.activeSection = null; // Choose notes or quizzes after selecting a subject.
         this.activeNote = null;
         this.noteFontSize = 18;
         this.studyNotes = [
@@ -32,7 +32,7 @@ export class LandingScreen {
                 bgGradient: 'linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(99, 102, 241, 0.15))',
                 css: adbmsL2NoteCSS,
                 html: adbmsL2NoteHTML
-            }
+            },
         ];
 
         this.handleClick = this.handleClick.bind(this);
@@ -59,12 +59,25 @@ export class LandingScreen {
     }
 
     handleClick(e) {
-        // Handle Main Section tab click (Quizzes vs Notes)
+        // Choose a subject resource section after opening a subject.
         const sectionBtn = e.target.closest('.section-tab-btn');
         if (sectionBtn) {
             const section = sectionBtn.dataset.section;
-            if (section && section !== this.activeSection) {
+            if (section && ['quizzes', 'notes'].includes(section) && section !== this.activeSection) {
                 this.activeSection = section;
+                this.activeNote = null;
+                this.render();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+            return;
+        }
+
+        const subjectChoice = e.target.closest('.select-subject-btn');
+        if (subjectChoice) {
+            const subjectId = subjectChoice.dataset.subjectId;
+            if (subjectId) {
+                this.selectedSubjectId = subjectId;
+                this.activeSection = 'notes';
                 this.activeNote = null;
                 this.render();
                 window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -76,6 +89,7 @@ export class LandingScreen {
         const backNotesBtn = e.target.closest('.back-to-notes-btn');
         if (backNotesBtn) {
             this.activeNote = null;
+            this.activeSection = 'notes';
             this.render();
             window.scrollTo({ top: 0, behavior: 'smooth' });
             return;
@@ -115,16 +129,8 @@ export class LandingScreen {
         const backBtn = e.target.closest('.back-to-subjects-btn');
         if (backBtn) {
             this.selectedSubjectId = null;
-            this.render();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            return;
-        }
-
-        // Handle Subject tab click
-        const tabBtn = e.target.closest('.subject-tab-btn');
-        if (tabBtn) {
-            const subjectId = tabBtn.dataset.subjectId;
-            this.selectedSubjectId = subjectId === 'all' ? null : subjectId;
+            this.activeSection = null;
+            this.activeNote = null;
             this.render();
             window.scrollTo({ top: 0, behavior: 'smooth' });
             return;
@@ -136,6 +142,8 @@ export class LandingScreen {
             const subjectId = subjectCard.dataset.subjectId;
             if (subjectId) {
                 this.selectedSubjectId = subjectId;
+                this.activeSection = 'notes';
+                this.activeNote = null;
                 this.render();
                 window.scrollTo({ top: 0, behavior: 'smooth' });
                 return;
@@ -177,8 +185,9 @@ export class LandingScreen {
     renderSubjectOverview() {
         const subjectCardsHTML = this.subjects.map(subject => {
             const setNum = this.quizSets.filter(s => s.subjectId === subject.id).length;
-            const badgeText = setNum > 0 ? `${setNum} Quiz ${setNum === 1 ? 'Set' : 'Sets'}` : 'Coming Soon';
-            const isComingSoon = setNum === 0;
+            const noteNum = this.studyNotes.filter(note => note.subjectId === subject.id || note.subjectCode === subject.code).length;
+            const badgeText = [setNum ? `${setNum} Quiz ${setNum === 1 ? 'Set' : 'Sets'}` : '', noteNum ? `${noteNum} Note${noteNum === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ') || 'Coming Soon';
+            const isComingSoon = setNum === 0 && noteNum === 0;
 
             return `
                 <div class="subject-card ${isComingSoon ? 'coming-soon' : ''}" data-subject-id="${subject.id}">
@@ -193,7 +202,7 @@ export class LandingScreen {
                     </div>
                     <div class="subject-card-footer">
                         <button class="btn ${isComingSoon ? 'btn-secondary' : 'btn-primary'} select-subject-btn" data-subject-id="${subject.id}">
-                            ${isComingSoon ? 'View Subject Details' : 'Explore Quizzes →'}
+                            ${isComingSoon ? 'View Subject Details' : 'Open Subject →'}
                         </button>
                     </div>
                 </div>
@@ -214,60 +223,36 @@ export class LandingScreen {
 
     renderSubjectDetail(subject) {
         const subjectQuizzes = this.quizSets.filter(s => s.subjectId === subject.id);
-
+        const subjectNotes = this.studyNotes.filter(note => note.subjectId === subject.id || note.subjectCode === subject.code);
         let contentHTML = '';
-        if (subjectQuizzes.length === 0) {
-            contentHTML = `
-                <div class="empty-subject-card">
-                    <div class="empty-icon">${subject.icon}</div>
-                    <h3>Quizzes Coming Soon</h3>
-                    <p>Practice question sets for <strong>${subject.title}</strong> are currently under preparation.</p>
-                    <button class="btn btn-secondary back-to-subjects-btn">← Back to All Subjects</button>
-                </div>
+        if (this.activeSection === 'notes' || this.activeSection === null) {
+            contentHTML = subjectNotes.length ? this.renderNotesSection(subjectNotes) : `
+                <div class="empty-subject-card"><div class="empty-icon">📖</div><h3>Study Notes Coming Soon</h3><p>Study notes for <strong>${subject.title}</strong> are being prepared.</p></div>
             `;
+        } else if (subjectQuizzes.length > 0) {
+            contentHTML = this.renderSubjectQuizList(subject);
         } else {
-            const quizCardsHTML = subjectQuizzes.map(set => {
-                return `
-                    <div class="quiz-set-card">
-                        <div class="quiz-set-icon">${subject.icon}</div>
-                        <div class="quiz-set-info">
-                            <h3>${set.title}</h3>
-                            <p>${set.description}</p>
-                            <div class="quiz-set-meta">
-                                <span class="meta-badge">${set.questionCount || (set.questions ? set.questions.length : 0)} Questions</span>
-                            </div>
-                        </div>
-                        <button class="btn btn-primary start-quiz-btn" data-set-id="${set.id}">Start Practice</button>
-                    </div>
-                `;
-            }).join('');
-
-            contentHTML = `
-                <div class="quiz-sets-grid">
-                    ${quizCardsHTML}
-                </div>
-            `;
+            contentHTML = `<div class="empty-subject-card"><div class="empty-icon">${subject.icon}</div><h3>Quizzes Coming Soon</h3><p>Practice question sets for <strong>${subject.title}</strong> are currently under preparation.</p></div>`;
         }
 
         return `
             <div class="subject-detail-header">
-                <button class="btn btn-secondary btn-small back-to-subjects-btn">
-                    ← Back to All Subjects
-                </button>
+                <button class="btn btn-secondary btn-small back-to-subjects-btn">← Back to All Subjects</button>
                 <div class="subject-title-area">
                     <span class="subject-title-icon">${subject.icon}</span>
-                    <div>
-                        <h2>${subject.subtitle || subject.title}</h2>
-                        <p>${subject.description}</p>
-                    </div>
+                    <div><h2>${subject.subtitle || subject.title}</h2><p>${subject.description}</p></div>
+                </div>
+                <div class="subject-resource-switch">
+                    <button class="section-tab-btn ${this.activeSection === 'quizzes' ? 'active' : ''}" data-section="quizzes">📝 Quizzes (${subjectQuizzes.length})</button>
+                    <button class="section-tab-btn ${this.activeSection === 'notes' ? 'active' : ''}" data-section="notes">📖 Study Notes (${subjectNotes.length})</button>
                 </div>
             </div>
             ${contentHTML}
         `;
     }
 
-    renderNotesSection() {
-        const notesCardsHTML = this.studyNotes.map(note => `
+    renderNotesSection(notes = this.studyNotes) {
+        const notesCardsHTML = notes.map(note => `
             <div class="note-card" data-note-id="${note.id}">
                 <div class="subject-card-header" style="background: ${note.bgGradient}">
                     <div class="subject-card-icon">${note.icon}</div>
@@ -287,10 +272,7 @@ export class LandingScreen {
         `).join('');
 
         return `
-            <div class="landing-header">
-                <h2>Study Notes</h2>
-                <p>Read structured revision notes, diagrams, and self-test questions.</p>
-            </div>
+            <div class="landing-header"><h2>Study Notes</h2><p>Read structured revision notes, diagrams, and self-test questions.</p></div>
             <div class="subject-cards-grid notes-grid">
                 ${notesCardsHTML}
             </div>
@@ -302,7 +284,7 @@ export class LandingScreen {
             <div class="note-fullscreen-layout">
                 <aside class="note-sidebar">
                     <button class="btn btn-secondary btn-small back-to-notes-btn" style="width: 100%; justify-content: center;">
-                        ← Back to Notes
+                        ← Back to Study Notes
                     </button>
                     <div class="note-sidebar-details">
                         <span class="subject-card-badge" style="background: ${note.badgeColor}; display: inline-block; margin-bottom: 0.5rem;">${note.subjectCode}</span>
@@ -328,85 +310,48 @@ export class LandingScreen {
     render() {
         if (store.getState().view !== 'landing') return;
 
-        const sectionTabsHTML = `
-            <div class="main-section-tabs" role="tablist" aria-label="Main sections">
-                <button class="section-tab-btn ${this.activeSection === 'quizzes' ? 'active' : ''}" data-section="quizzes" role="tab" aria-selected="${this.activeSection === 'quizzes'}">
-                    📝 Quizzes
-                </button>
-                <button class="section-tab-btn ${this.activeSection === 'notes' ? 'active' : ''}" data-section="notes" role="tab" aria-selected="${this.activeSection === 'notes'}">
-                    📖 Study Notes (${this.studyNotes.length})
-                </button>
-            </div>
-        `;
-
-        if (this.activeSection === 'notes') {
-            const notesBody = this.activeNote
-                ? this.renderNoteViewer(this.activeNote)
-                : this.renderNotesSection();
-
-            this.container.innerHTML = `
-                <div class="landing-container active">
-                    ${sectionTabsHTML}
-                    ${notesBody}
-                </div>
-            `;
-
-            if (this.activeNote) {
-                const host = this.container.querySelector('.note-shadow-host');
-                if (host) {
-                    const shadow = host.attachShadow({ mode: 'open' });
-                    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-                    const scopedCSS = (this.activeNote.css || adbmsL1NoteCSS)
-                        .replace(/:root\[data-theme="dark"\]/g, '.note-shadow-root[data-theme="dark"]')
-                        .replace(/:root/g, '.note-shadow-root')
-                        .replace(/\bhtml\b/g, '.note-shadow-root')
-                        .replace(/\bbody\b/g, '.note-shadow-root');
-                    shadow.innerHTML = `
-                        <style>${scopedCSS}\n.note-shadow-root { background: transparent; color: var(--ink); font-size: var(--base-size, 18px); }\n.note-shadow-root main { padding: 0; max-width: 100%; }\n.note-shadow-root .grid-2, .note-shadow-root .grid-3, .note-shadow-root .cards { align-items: start; }\n.note-shadow-root .card, .note-shadow-root .mini-card, .note-shadow-root .note { height: auto; }</style>
-                        <div class="note-shadow-root" data-theme="${isLight ? 'light' : 'dark'}" style="--base-size: ${this.noteFontSize}px;">
-                            <main>${this.activeNote.html}</main>
-                        </div>
-                    `;
-                }
-            }
+        if (this.selectedSubjectId === null) {
+            this.container.innerHTML = `<div class="landing-container active">${this.renderSubjectOverview()}</div>`;
             return;
         }
 
-        // Subject Tabs Navigation
-        const tabsHTML = `
-            <div class="subject-tabs">
-                <button class="subject-tab-btn ${this.selectedSubjectId === null ? 'active' : ''}" data-subject-id="all">
-                    📚 All Subjects
-                </button>
-                ${this.subjects.map(s => {
-                    const setNum = this.quizSets.filter(q => q.subjectId === s.id).length;
-                    return `
-                        <button class="subject-tab-btn ${this.selectedSubjectId === s.id ? 'active' : ''}" data-subject-id="${s.id}">
-                            ${s.icon} ${s.code} ${setNum > 0 ? `(${setNum})` : ''}
-                        </button>
-                    `;
-                }).join('')}
-            </div>
-        `;
-
-        let mainBodyHTML = '';
-        if (this.selectedSubjectId === null) {
-            mainBodyHTML = this.renderSubjectOverview();
-        } else {
-            const subject = this.subjects.find(s => s.id === this.selectedSubjectId);
-            if (subject) {
-                mainBodyHTML = this.renderSubjectDetail(subject);
-            } else {
-                mainBodyHTML = this.renderSubjectOverview();
-            }
+        const subject = this.subjects.find(item => item.id === this.selectedSubjectId);
+        if (!subject) {
+            this.selectedSubjectId = null;
+            this.activeSection = null;
+            this.activeNote = null;
+            this.render();
+            return;
         }
 
-        this.container.innerHTML = `
-            <div class="landing-container active">
-                ${sectionTabsHTML}
-                ${tabsHTML}
-                ${mainBodyHTML}
-            </div>
-        `;
+        if (!this.activeSection) this.activeSection = 'notes';
+
+        const subjectContent = this.renderSubjectDetail(subject);
+        let pageContent = subjectContent;
+        if (this.activeSection === 'notes' && this.activeNote) {
+            const headerAndTabs = subjectContent.slice(0, subjectContent.indexOf('<div class="landing-header">'));
+            pageContent = `${headerAndTabs}${this.renderNoteViewer(this.activeNote)}`;
+        }
+        this.container.innerHTML = `<div class="landing-container active">${pageContent}</div>`;
+
+        if (this.activeNote) {
+            const host = this.container.querySelector('.note-shadow-host');
+            if (host) {
+                const shadow = host.attachShadow({ mode: 'open' });
+                const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+                const scopedCSS = (this.activeNote.css || adbmsL1NoteCSS)
+                    .replace(/:root\[data-theme="dark"\]/g, '.note-shadow-root[data-theme="dark"]')
+                    .replace(/:root/g, '.note-shadow-root')
+                    .replace(/\bhtml\b/g, '.note-shadow-root')
+                    .replace(/\bbody\b/g, '.note-shadow-root');
+                shadow.innerHTML = `<style>${scopedCSS}\n.note-shadow-root { background: transparent; color: var(--ink); font-size: var(--base-size, 18px); }\n.note-shadow-root main { padding: 0; max-width: 100%; }\n.note-shadow-root .grid-2, .note-shadow-root .grid-3, .note-shadow-root .cards { align-items: start; }\n.note-shadow-root .card, .note-shadow-root .mini-card, .note-shadow-root .note { height: auto; }</style><div class="note-shadow-root" data-theme="${isLight ? 'light' : 'dark'}" style="--base-size: ${this.noteFontSize}px;"><main>${this.activeNote.html}</main></div>`;
+            }
+        }
+    }
+
+    renderSubjectQuizList(subject) {
+        const sets = this.quizSets.filter(set => set.subjectId === subject.id);
+        if (!sets.length) return `<div class="empty-subject-card"><div class="empty-icon">📝</div><h3>Quizzes Coming Soon</h3><p>Practice question sets for <strong>${subject.title}</strong> are currently under preparation.</p></div>`;
+        return `<div class="landing-header"><h2>Quizzes</h2><p>Select a practice set for ${subject.code}.</p></div><div class="quiz-sets-grid">${sets.map(set => `<div class="quiz-set-card"><div class="quiz-set-icon">${subject.icon}</div><div class="quiz-set-info"><h3>${set.title}</h3><p>${set.description}</p><div class="quiz-set-meta"><span class="meta-badge">${set.questionCount || (set.questions ? set.questions.length : 0)} Questions</span></div></div><button class="btn btn-primary start-quiz-btn" data-set-id="${set.id}">Start Practice</button></div>`).join('')}</div>`;
     }
 }
