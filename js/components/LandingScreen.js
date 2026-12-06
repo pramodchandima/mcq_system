@@ -1,6 +1,6 @@
 import { store } from '../core/Store.js';
 import { adbmsL1NoteCSS, adbmsL1NoteHTML, adbmsL2NoteCSS, adbmsL2NoteHTML } from '../data/adbms_notes.js';
-import { dnsTopic1NoteCSS, dnsTopic1NoteHTML, dnsTopic1NoteMobileCSS, dnsCryptoNoteCSS, dnsCryptoNoteHTML, dnsCryptoNoteMobileCSS } from '../data/dns_note.js';
+import { dnsTopic1NoteCSS, dnsTopic1NoteHTML, dnsTopic1NoteMobileCSS, dnsCryptoNoteCSS, dnsCryptoNoteHTML, dnsCryptoNoteMobileCSS, dnsPkiNoteCSS, dnsPkiNoteHTML, dnsPkiNoteMobileCSS } from '../data/dns_note.js';
 
 export class LandingScreen {
     constructor(containerId, quizSets, subjects) {
@@ -59,6 +59,19 @@ export class LandingScreen {
                 css: dnsCryptoNoteCSS,
                 mobileCSS: dnsCryptoNoteMobileCSS,
                 html: dnsCryptoNoteHTML
+            },
+            {
+                id: 'note-dns-topic-3',
+                subjectCode: 'DNS',
+                subjectId: 'dns',
+                title: 'Topic 3: ECC, Digital Signatures & PKI',
+                description: 'Sinhala study note on elliptic-curve cryptography, ECDH, signatures, certificates, PKI, and TLS.',
+                icon: '🔐',
+                badgeColor: '#f59e0b',
+                bgGradient: 'linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(217, 119, 6, 0.15))',
+                css: dnsPkiNoteCSS,
+                mobileCSS: dnsPkiNoteMobileCSS,
+                html: dnsPkiNoteHTML
             }
         ];
 
