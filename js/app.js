@@ -112,6 +112,33 @@ export const quizSets = [
         fetchQuestions: async () => (await import('./data/adbms_questions.js')).questions_adbms_l2_c
     },
     {
+        id: 'set-dns-topic-1',
+        subjectId: 'dns',
+        title: 'DNS - Topic 1: Data and Network Security',
+        description: 'Comprehensive review of Topic 1 foundations, security goals, threats, attacks, risk, controls, and STRIDE',
+        questionCount: 78,
+        fetchQuestions: async () => {
+            const { questions_dns_topic1 } = await import('./data/dns_questions.js');
+            return questions_dns_topic1.map(question => {
+                const options = question.options.map((text, index) => ({
+                    text,
+                    isCorrect: index === question.correctAnswerIndex
+                }));
+
+                for (let index = options.length - 1; index > 0; index--) {
+                    const randomIndex = Math.floor(Math.random() * (index + 1));
+                    [options[index], options[randomIndex]] = [options[randomIndex], options[index]];
+                }
+
+                return {
+                    ...question,
+                    options: options.map(option => option.text),
+                    correctAnswerIndex: options.findIndex(option => option.isCorrect)
+                };
+            });
+        }
+    },
+    {
         id: 'set-rad-l1',
         subjectId: 'rad',
         title: 'RAD - L1: Introduction',
