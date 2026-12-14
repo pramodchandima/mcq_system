@@ -8,6 +8,7 @@ export class QuizRenderer {
         this.handleNextClick = this.handleNextClick.bind(this);
         this.handleSubmitFillBlanks = this.handleSubmitFillBlanks.bind(this);
         this.handleSubmitWrittenAnswer = this.handleSubmitWrittenAnswer.bind(this);
+        this.handleSubmitMultiSelect = this.handleSubmitMultiSelect.bind(this);
     }
 
     mount() {
@@ -25,6 +26,7 @@ export class QuizRenderer {
         this.container.removeEventListener('click', this.handleNextClick);
         this.container.removeEventListener('click', this.handleSubmitFillBlanks);
         this.container.removeEventListener('click', this.handleSubmitWrittenAnswer);
+        this.container.removeEventListener('click', this.handleSubmitMultiSelect);
         if (this.unsubscribe) this.unsubscribe();
         this.container.innerHTML = '';
     }
@@ -34,6 +36,7 @@ export class QuizRenderer {
         this.container.addEventListener('click', this.handleNextClick);
         this.container.addEventListener('click', this.handleSubmitFillBlanks);
         this.container.addEventListener('click', this.handleSubmitWrittenAnswer);
+        this.container.addEventListener('click', this.handleSubmitMultiSelect);
     }
 
     handleOptionClick(e) {
@@ -48,18 +51,81 @@ export class QuizRenderer {
         if (question.type === 'fill_in_blanks') return;
 
         const selectedIndex = parseInt(optionBtn.dataset.optionIndex);
-        const isCorrect = selectedIndex === question.correctAnswerIndex;
-
         const currentSetAnswers = state.answers[state.activeSetId] || {};
-        
+        const currentAnswerRecord = currentSetAnswers[state.currentIndex] || {};
+
+        if (question.correctAnswerIndices && question.correctAnswerIndices.length > 1) {
+            // Multi-select mode
+            let selectedIndices = currentAnswerRecord.selectedIndices ? [...currentAnswerRecord.selectedIndices] : [];
+            const idxInArray = selectedIndices.indexOf(selectedIndex);
+            if (idxInArray > -1) {
+                selectedIndices.splice(idxInArray, 1);
+            } else {
+                selectedIndices.push(selectedIndex);
+            }
+            selectedIndices.sort((a, b) => a - b);
+
+            store.setState({
+                answers: {
+                    ...state.answers,
+                    [state.activeSetId]: {
+                        ...currentSetAnswers,
+                        [state.currentIndex]: {
+                            selectedIndices,
+                            isSubmitted: false
+                        }
+                    }
+                }
+            });
+        } else {
+            // Single select mode
+            const isCorrect = selectedIndex === question.correctAnswerIndex;
+            store.setState({
+                answers: {
+                    ...state.answers,
+                    [state.activeSetId]: {
+                        ...currentSetAnswers,
+                        [state.currentIndex]: {
+                            selectedIndex,
+                            isCorrect
+                        }
+                    }
+                }
+            });
+        }
+    }
+
+    handleSubmitMultiSelect(e) {
+        const submitBtn = e.target.closest('#submit-multiselect');
+        if (!submitBtn || submitBtn.disabled) return;
+
+        const state = store.getState();
+        const activeSet = this.quizSets.find(s => s.id === state.activeSetId);
+        if (!activeSet) return;
+
+        const question = activeSet.questions[state.currentIndex];
+        const currentSetAnswers = state.answers[state.activeSetId] || {};
+        const currentAnswerRecord = currentSetAnswers[state.currentIndex] || {};
+        const selectedIndices = currentAnswerRecord.selectedIndices || [];
+
+        if (selectedIndices.length === 0) {
+            alert('Please select at least one option before submitting.');
+            return;
+        }
+
+        const correctIndices = question.correctAnswerIndices || [question.correctAnswerIndex];
+        const isCorrect = selectedIndices.length === correctIndices.length &&
+            selectedIndices.every(val => correctIndices.includes(val));
+
         store.setState({
             answers: {
                 ...state.answers,
                 [state.activeSetId]: {
                     ...currentSetAnswers,
                     [state.currentIndex]: {
-                        selectedIndex,
-                        isCorrect
+                        ...currentAnswerRecord,
+                        isCorrect,
+                        isSubmitted: true
                     }
                 }
             }
@@ -290,8 +356,11 @@ export class QuizRenderer {
             return;
         }
 
-        // Standard MCQ question type
+        // Standard MCQ or Multi-select question type
+        const isMultiSelect = question.correctAnswerIndices && question.correctAnswerIndices.length > 1;
         const selectedOption = isAnswered ? answerRecord.selectedIndex : null;
+        const selectedIndices = isAnswered && answerRecord.selectedIndices ? answerRecord.selectedIndices : (answerRecord && answerRecord.selectedIndex !== undefined ? [answerRecord.selectedIndex] : []);
+        const isSubmitted = isAnswered ? (isMultiSelect ? answerRecord.isSubmitted : true) : false;
         const isCorrect = isAnswered ? answerRecord.isCorrect : null;
 
         const isRoman = question.optionsFormat === 'roman' || (question.options && question.options.length === 5);
@@ -301,7 +370,21 @@ export class QuizRenderer {
         const optionsHTML = question.options.map((option, index) => {
             let btnClass = 'option-btn';
             
-            if (isAnswered) {
+            if (isSubmitted) {
+                const correctIndices = question.correctAnswerIndices || [question.correctAnswerIndex];
+                const isThisCorrect = correctIndices.includes(index);
+                const isThisSelected = selectedIndices.includes(index);
+
+                if (isThisCorrect) {
+                    btnClass += ' correct';
+                } else if (isThisSelected) {
+                    btnClass += ' incorrect selected';
+                }
+            } else if (isMultiSelect) {
+                if (selectedIndices.includes(index)) {
+                    btnClass += ' selected';
+                }
+            } else if (isAnswered) {
                 if (index === question.correctAnswerIndex) {
                     btnClass += ' correct';
                 } else if (index === selectedOption) {
@@ -312,7 +395,7 @@ export class QuizRenderer {
             const letterLabel = isRoman ? (romanLetters[index] || (index+1)+'.') : (stdLetters[index] || (index+1));
 
             return `
-                <button class="${btnClass}" data-option-index="${index}" ${isAnswered ? 'disabled' : ''} aria-label="Option ${letterLabel}">
+                <button class="${btnClass}" data-option-index="${index}" ${isSubmitted ? 'disabled' : ''} aria-label="Option ${letterLabel}">
                     <span class="option-letter">${letterLabel}</span>
                     <span class="option-text">${this.escapeHtml(option)}</span>
                 </button>
@@ -320,7 +403,7 @@ export class QuizRenderer {
         }).join('');
 
         let explanationHTML = '';
-        if (isAnswered) {
+        if (isSubmitted) {
             explanationHTML = `
                 <div class="explanation-box visible">
                     <h4>${isCorrect ? 'Correct!' : 'Incorrect!'}</h4>
@@ -336,9 +419,12 @@ export class QuizRenderer {
             </div>
         ` : '';
 
+        const badgeHTML = isMultiSelect ? `<div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 8px; font-weight: 600;">[Multiple Answers Required - Select all that apply]</div>` : '';
+
         this.container.innerHTML = `
             <div class="quiz-card active">
                 <div class="question-header">
+                    ${badgeHTML}
                     <h2 class="question-title">${questionTitle}</h2>
                     ${codeHTML}
                     ${question.resourcePath ? `<img src="${question.resourcePath}" alt="Question Image" class="question-image">` : ''}
@@ -351,7 +437,12 @@ export class QuizRenderer {
                 ${explanationHTML}
                 
                 <div class="action-container">
-                    <button class="btn btn-primary" id="next-btn" ${!isAnswered ? 'disabled' : ''}>
+                    ${isMultiSelect && !isSubmitted ? `
+                        <button class="btn btn-secondary" id="submit-multiselect">
+                            Submit Answers
+                        </button>
+                    ` : ''}
+                    <button class="btn btn-primary" id="next-btn" ${!isSubmitted ? 'disabled' : ''}>
                         Next Question
                     </button>
                 </div>
