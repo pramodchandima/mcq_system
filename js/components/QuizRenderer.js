@@ -7,6 +7,7 @@ export class QuizRenderer {
         this.handleOptionClick = this.handleOptionClick.bind(this);
         this.handleNextClick = this.handleNextClick.bind(this);
         this.handleSubmitFillBlanks = this.handleSubmitFillBlanks.bind(this);
+        this.handleSubmitWrittenAnswer = this.handleSubmitWrittenAnswer.bind(this);
     }
 
     mount() {
@@ -23,6 +24,7 @@ export class QuizRenderer {
         this.container.removeEventListener('click', this.handleOptionClick);
         this.container.removeEventListener('click', this.handleNextClick);
         this.container.removeEventListener('click', this.handleSubmitFillBlanks);
+        this.container.removeEventListener('click', this.handleSubmitWrittenAnswer);
         if (this.unsubscribe) this.unsubscribe();
         this.container.innerHTML = '';
     }
@@ -31,6 +33,7 @@ export class QuizRenderer {
         this.container.addEventListener('click', this.handleOptionClick);
         this.container.addEventListener('click', this.handleNextClick);
         this.container.addEventListener('click', this.handleSubmitFillBlanks);
+        this.container.addEventListener('click', this.handleSubmitWrittenAnswer);
     }
 
     handleOptionClick(e) {
@@ -114,6 +117,35 @@ export class QuizRenderer {
         });
     }
 
+    handleSubmitWrittenAnswer(e) {
+        const submitBtn = e.target.closest('#submit-written-answer');
+        if (!submitBtn || submitBtn.disabled) return;
+
+        const state = store.getState();
+        const activeSet = this.quizSets.find(s => s.id === state.activeSetId);
+        if (!activeSet) return;
+
+        const question = activeSet.questions[state.currentIndex];
+        if (question.type !== 'written_answer') return;
+
+        const answer = this.container.querySelector('#written-answer-input').value.trim();
+        if (!answer) {
+            alert('Please enter your answer before submitting.');
+            return;
+        }
+
+        const currentSetAnswers = state.answers[state.activeSetId] || {};
+        store.setState({
+            answers: {
+                ...state.answers,
+                [state.activeSetId]: {
+                    ...currentSetAnswers,
+                    [state.currentIndex]: { writtenAnswer: answer, isCorrect: false }
+                }
+            }
+        });
+    }
+
     handleNextClick(e) {
         const nextBtn = e.target.closest('#next-btn');
         if (!nextBtn || nextBtn.disabled) return;
@@ -152,6 +184,31 @@ export class QuizRenderer {
         const currentSetAnswers = state.answers[state.activeSetId] || {};
         const answerRecord = currentSetAnswers[state.currentIndex];
         const isAnswered = answerRecord !== undefined;
+
+        if (question.type === 'written_answer') {
+            this.container.innerHTML = `
+                <div class="quiz-card active">
+                    <div class="question-header">
+                        <span class="question-type-badge">Written Practice</span>
+                        <h2 class="question-title">${this.escapeHtml(question.questionText || question.question)}</h2>
+                    </div>
+                    <label class="written-answer-label" for="written-answer-input">Your answer</label>
+                    <textarea id="written-answer-input" class="written-answer-input" rows="8" placeholder="Write your answer here..." ${isAnswered ? 'disabled' : ''}>${isAnswered ? this.escapeHtml(answerRecord.writtenAnswer) : ''}</textarea>
+                    ${isAnswered ? `
+                        <div class="explanation-box visible">
+                            <h4>Model answer</h4>
+                            <div class="explanation-text">${this.escapeHtml(question.modelAnswer).replace(/\n/g, '<br>')}</div>
+                            ${question.explanation ? `<div class="explanation-text written-answer-explanation">${this.escapeHtml(question.explanation)}</div>` : ''}
+                        </div>
+                    ` : ''}
+                    <div class="action-container">
+                        ${!isAnswered ? '<button class="btn btn-secondary" id="submit-written-answer">Submit Answer</button>' : ''}
+                        <button class="btn btn-primary" id="next-btn" ${!isAnswered ? 'disabled' : ''}>Next Question</button>
+                    </div>
+                </div>
+            `;
+            return;
+        }
 
         // Fill in the blanks question type
         if (question.type === 'fill_in_blanks') {

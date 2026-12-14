@@ -151,6 +151,52 @@
     gap: 1rem;
 }
 
+/* Written-answer practice input follows the quiz's shared typography and theme. */
+.written-answer-label {
+    display: block;
+    margin: 1.25rem 0 0.5rem;
+    color: var(--text-muted);
+    font-family: var(--font-main);
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+.written-answer-input {
+    display: block;
+    width: 100%;
+    min-height: 12rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--surface-border);
+    border-radius: 10px;
+    background: var(--surface-soft);
+    color: var(--text-main);
+    font-family: var(--font-main);
+    font-size: 1rem;
+    line-height: 1.6;
+    resize: vertical;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+.written-answer-input::placeholder {
+    color: var(--text-muted);
+    opacity: 0.75;
+}
+
+.written-answer-input:focus {
+    outline: none;
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px var(--accent-primary-glow);
+}
+
+.written-answer-input:disabled {
+    opacity: 0.9;
+    resize: none;
+}
+
+.written-answer-explanation {
+    margin-top: 0.75rem;
+}
+
 .option-btn:hover:not(:disabled) {
     background: rgba(255, 255, 255, 0.08);
     backdrop-filter: blur(8px);

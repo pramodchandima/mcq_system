@@ -193,6 +193,43 @@ export const quizSets = [
         }
     },
     {
+        id: 'set-dns-practice',
+        subjectId: 'dns',
+        title: 'DNS - Security & Cryptography Practice Quiz',
+        description: '20 mixed practice questions on security objectives, risk, controls, cryptography, and PKI',
+        questionCount: 20,
+        fetchQuestions: async () => {
+            const { questions_dns_practice } = await import('./data/dns_practice_questions.js');
+            return questions_dns_practice.map(question => {
+                const correctIndices = question.correctAnswerIndices ?? [question.correctAnswerIndex];
+                const options = question.options.map((text, index) => ({
+                    text,
+                    isCorrect: correctIndices.includes(index)
+                }));
+
+                for (let index = options.length - 1; index > 0; index--) {
+                    const randomIndex = Math.floor(Math.random() * (index + 1));
+                    [options[index], options[randomIndex]] = [options[randomIndex], options[index]];
+                }
+
+                return {
+                    ...question,
+                    options: options.map(option => option.text),
+                    correctAnswerIndex: options.findIndex(option => option.isCorrect),
+                    correctAnswerIndices: options.flatMap((option, index) => option.isCorrect ? [index] : [])
+                };
+            });
+        }
+    },
+    {
+        id: 'set-dns-written-practice',
+        subjectId: 'dns',
+        title: 'DNS - Written Answer Practice',
+        description: 'Six practice questions on RSA, Diffie–Hellman, risk assessment, and the CIA triad',
+        questionCount: 6,
+        fetchQuestions: async () => (await import('./data/dns_written_practice_questions.js')).questions_dns_written_practice
+    },
+    {
         id: 'set-rad-l1',
         subjectId: 'rad',
         title: 'RAD - L1: Introduction',
