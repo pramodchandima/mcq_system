@@ -230,6 +230,14 @@ export const quizSets = [
         fetchQuestions: async () => (await import('./data/dns_written_practice_questions.js')).questions_dns_written_practice
     },
     {
+        id: 'set-dns-topic1-written-practice',
+        subjectId: 'dns',
+        title: 'DNS - Topic 1 Written Answer Practice',
+        description: 'Written practice based on Topic 1: data life cycle, CIA, threats, risk, controls, and incident response',
+        questionCount: 12,
+        fetchQuestions: async () => (await import('./data/dns_topic1_written_questions.js')).questions_dns_topic1_written
+    },
+    {
         id: 'set-rad-l1',
         subjectId: 'rad',
         title: 'RAD - L1: Introduction',
